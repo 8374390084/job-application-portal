@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Application Portal</title>
+</head>
+<body>
+<h1>Job Application Portal</h1>
+
+<h2>Submit Application with Resume</h2>
+<form id="jobForm" enctype="multipart/form-data">
+    <label>
+        Name:
+        <input type="text" name="name" required/>
+    </label>
+    <br/><br/>
+    <label>
+        Email:
+        <input type="email" name="email" required/>
+    </label>
+    <br/><br/>
+    <label>
+        Resume (PDF):
+        <input type="file" name="resume" accept=".pdf" required/>
+    </label>
+    <br/><br/>
+    <button type="submit">Submit</button>
+</form>
+
+<p id="formMessage"></p>
+
+<hr/>
+
+<h2>All Applications</h2>
+<button id="loadJobsBtn">Load Applications</button>
+<pre id="jobsOutput"></pre>
+
+<script>
+    const form = document.getElementById('jobForm');
+    const formMessage = document.getElementById('formMessage');
+    const loadJobsBtn = document.getElementById('loadJobsBtn');
+    const jobsOutput = document.getElementById('jobsOutput');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/api/jobs/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                formMessage.textContent = 'Error submitting application.';
+                return;
+            }
+
+            const data = await response.json();
+            formMessage.textContent = 'Application submitted! ID: ' + data.id;
+            form.reset();
+        } catch (err) {
+            formMessage.textContent = 'Network error.';
+        }
+    });
+
+    loadJobsBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/jobs');
+            const data = await response.json();
+            jobsOutput.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+            jobsOutput.textContent = 'Error loading jobs.';
+        }
+    });
+</script>
+
+</body>
+</html>
